@@ -193,7 +193,7 @@ python run.py
 Distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for more details.
 
 ```
-Copyright (c) 2026 Naman-devio
+Copyright (c) 2026 Tyson-devio
 ```
 
 <p align="center">
