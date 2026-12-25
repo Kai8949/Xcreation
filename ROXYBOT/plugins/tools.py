@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Naman-devio
+# Copyright (c) 2026 Tyson-devio
 # Licensed under the MIT License.
 # This file is part of RoxyBot
 
@@ -36,8 +36,14 @@ async def id_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         text += f"👤 <b>Replied User ID:</b> <code>{reply.from_user.id}</code>\n"
     if chat.type != "private":
         text += f"💬 <b>Chat ID:</b> <code>{chat.id}</code>\n"
-    if reply and reply.forward_from:
-        text += f"🔄 <b>Forwarded From ID:</b> <code>{reply.forward_from.id}</code>\n"
+    origin = reply.forward_origin if reply else None
+    sender = (
+        getattr(origin, "sender_user", None)
+        or getattr(origin, "sender_chat", None)
+        or getattr(origin, "chat", None)
+    )
+    if sender:
+        text += f"🔄 <b>Forwarded From ID:</b> <code>{sender.id}</code>\n"
 
     await update.message.reply_html(f"<blockquote>{text.strip()}</blockquote>")
 
@@ -173,3 +179,4 @@ def register_handlers(app: Application):
     app.add_handler(CommandHandler(["tr", "translate"], translate_command))
     app.add_handler(CommandHandler(["wiki", "wikipedia"], wiki_command))
     app.add_handler(CommandHandler("paste", paste_command))
+    
