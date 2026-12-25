@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Naman-devio
+# Copyright (c) 2026 Tyson-devio
 # Licensed under the MIT License.
 # This file is part of RoxyBot
 
@@ -148,7 +148,7 @@ async def lock_message_listener(update: Update, context: ContextTypes.DEFAULT_TY
         triggered_lock = "links"
 
     # Check forwards
-    elif "forwards" in active_locks and (message.forward_origin or message.forward_date):
+    elif "forwards" in active_locks and message.forward_origin:
         should_delete = True
         triggered_lock = "forwards"
 
@@ -191,3 +191,4 @@ def register_handlers(app: Application):
         MessageHandler(filters.ChatType.GROUPS & ~filters.COMMAND, lock_message_listener),
         group=2,
     )
+    
