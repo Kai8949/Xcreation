@@ -1,4 +1,5 @@
-# Copyright (c) 2026 Naman-devio
+import logging
+# Copyright (c) 2026 Tyson-devio
 # Licensed under the MIT License.
 # This file is part of RoxyBot
 
@@ -82,6 +83,19 @@ def get_user_tier(points: int) -> str:
     return "🥉 ɴᴏᴠɪᴄᴇ ᴄʜᴀᴛᴛᴇʀ"
 
 
+log = logging.getLogger(__name__)
+
+
+def _load_font(path, size: int):
+    """Loads a font; a missing or damaged file falls back instead of crashing."""
+    for candidate in (path, FONTS_DIR / "Roboto-Regular.ttf"):
+        try:
+            return ImageFont.truetype(str(candidate), size)
+        except OSError:
+            log.warning("Font could not be loaded: %s", candidate)
+    return ImageFont.load_default(size)
+
+
 def generate_challenge_poster(word: str, reward_coins: int) -> BytesIO:
     """Renders a high-aesthetic challenge banner using Japanese-X-Ranking assets."""
     # Pick a background image
@@ -106,9 +120,9 @@ def generate_challenge_poster(word: str, reward_coins: int) -> BytesIO:
     word_font_path = FONTS_DIR / "GODOFWAR.TTF"
     sub_font_path = FONTS_DIR / "Roboto-Regular.ttf"
 
-    header_font = ImageFont.truetype(str(header_font_path), 42) if header_font_path.exists() else ImageFont.load_default()
-    word_font = ImageFont.truetype(str(word_font_path), 76) if word_font_path.exists() else ImageFont.load_default()
-    sub_font = ImageFont.truetype(str(sub_font_path), 34) if sub_font_path.exists() else ImageFont.load_default()
+    header_font = _load_font(header_font_path, 42)
+    word_font = _load_font(word_font_path, 76)
+    sub_font = _load_font(sub_font_path, 34)
 
     # Draw Header
     header_text = "⚡ SPEED-TYPING CHALLENGE ⚡"
@@ -485,30 +499,4 @@ async def ranking_message_listener(update: Update, context: ContextTypes.DEFAULT
         if text == challenge["word"]:
             # Winner found!
             reward_coins = challenge["reward_coins"]
-            reward_points = challenge["reward_points"]
-            del ACTIVE_CHALLENGES[chat.id]
-
-            await award_typing_win(chat.id, user, reward_points, reward_coins)
-
-            await msg.reply_html(
-                f"⚡ <b>sᴘᴇᴇᴅ-ᴛʏᴘɪɴɢ ᴡɪɴɴᴇʀ!</b> 🎌🏆\n\n"
-                f"<blockquote>👑 {user.mention_html()} typed <b>{text.upper()}</b> first!\n"
-                f"💰 <b>Reward:</b> <code>+{reward_coins:,} Coins</code>\n"
-                f"✨ <b>XP Gained:</b> <code>+{reward_points} Points</code></blockquote>\n\n"
-                "🎋 <i>Keep chatting or use /challenge for the next contest!</i>"
-            )
-
-
-def register_handlers(app: Application):
-    app.add_handler(CommandHandler(["ranking", "myrank", "rank"], ranking_command))
-    app.add_handler(CommandHandler(["grouprank", "topchat", "leaderboard"], grouprank_command))
-    app.add_handler(CommandHandler(["topgame", "topglobal", "topusers"], topgame_command))
-    app.add_handler(CommandHandler(["challenge", "speedtype", "typing", "typegame"], challenge_command))
-    app.add_handler(CommandHandler(["autochallenge", "autospeed"], autochallenge_toggle_command))
-    app.add_handler(CallbackQueryHandler(ranking_callback_handler, pattern=r"^rank_"))
-
-    # Global activity & challenge answer listener (group=10 ensures priority without blocking commands)
-    app.add_handler(
-        MessageHandler(filters.TEXT & ~filters.COMMAND & filters.ChatType.GROUPS, ranking_message_listener),
-        group=10,
-    )
+     
